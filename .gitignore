@@ -1,0 +1,9 @@
+# Build output and local files
+/Svitlo/bin/
+/Svitlo/obj/
+.vs/
+*.user
+*.bak
+/outage-tray.ps1
+/start.cmd
+/start.vbs
