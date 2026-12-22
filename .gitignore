@@ -7,3 +7,6 @@
 /outage-tray.ps1
 /start.cmd
 /start.vbs
+
+/tests/**/bin/
+/tests/**/obj/

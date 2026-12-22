@@ -62,14 +62,15 @@ public partial class MainWindow : Window {
             using var response = await client.GetAsync(Url);
             response.EnsureSuccessStatusCode();
             var html = Encoding.UTF8.GetString(await response.Content.ReadAsByteArrayAsync());
-            var schedule = ParseSchedule(html, SelectedQueue);
+            var schedule = OutageSchedule.Parse(html, SelectedQueue);
             traySchedule = schedule; trayStale = false; UpdateTrayTip();
             var today = DateTime.Today.ToString("dd.MM.yyyy");
             var tomorrow = DateTime.Today.AddDays(1).ToString("dd.MM.yyyy");
             TodayDate.Text = today; TomorrowDate.Text = tomorrow;
             TodayHours.Text = FormatValue(schedule, today); TomorrowHours.Text = FormatValue(schedule, tomorrow);
             schedule.TryGetValue(today, out var value);
-            StatusText.Text = !schedule.ContainsKey(today) ? "Немає даних на сьогодні" : string.IsNullOrWhiteSpace(value) ? "Години не зазначено" : value.Contains("Очікується", StringComparison.OrdinalIgnoreCase) ? "Графік очікується" : "Графік на сьогодні";
+            var interval = OutageSchedule.FindInterval(schedule, DateTime.Now);
+            StatusText.Text = interval is { } slot ? $"Відключення {slot.Start:dd.MM HH:mm}–{slot.End:HH:mm}" : "Час відключення не вказано";
             hasData = true; lastSuccess = DateTime.Now;
             var pageText = WebUtility.HtmlDecode(Regex.Replace(html, @"<[^>]*>", " "));
             var published = Regex.Match(pageText, @"Оновлено:\s*(\d{2}\.\d{2}\.\d{4}\s+\d{2}:\d{2})", RegexOptions.IgnoreCase);
@@ -77,21 +78,6 @@ public partial class MainWindow : Window {
         } catch { trayStale = true; UpdateTrayTip(); StatusText.Text = "Не вдалося оновити"; if (!hasData) TodayHours.Text = TomorrowHours.Text = "Немає даних"; UpdatedText.Text = hasData ? $"Дані можуть бути неактуальні • останній успіх {lastSuccess:dd.MM HH:mm}" : "Не вдалося отримати або розпізнати дані"; } finally { loading = false; }
     }
     private static string FormatValue(Dictionary<string, string> data, string date) => data.TryGetValue(date, out var value) ? (string.IsNullOrWhiteSpace(value) ? "Години не вказані на сайті" : value) : "Немає даних на цю дату";
-    private static string Clean(string html) { var s = Regex.Replace(html, @"<br\s*/?>", ", ", RegexOptions.IgnoreCase); s = WebUtility.HtmlDecode(Regex.Replace(s, @"<[^>]*>", " ")); return Regex.Replace(s, @"\s+", " ").Trim(' ', ','); }
-    private static Dictionary<string, string> ParseSchedule(string html, string queue) {
-        const RegexOptions options = RegexOptions.IgnoreCase | RegexOptions.Singleline;
-        foreach (Match table in Regex.Matches(html, @"<table\b[^>]*>.*?</table>", options)) {
-            if (!Regex.IsMatch(table.Value, @">" + Regex.Escape(queue) + @"\s*</t[dh]>", options)) continue;
-            var result = new Dictionary<string, string>(); int index = -1;
-            foreach (Match row in Regex.Matches(table.Value, @"<tr\b[^>]*>.*?</tr>", options)) {
-                var cells = Regex.Matches(row.Value, @"<t[dh]\b[^>]*>(.*?)</t[dh]>", options).Cast<Match>().Select(m => Clean(m.Groups[1].Value)).ToArray();
-                if (index < 0) { index = Array.IndexOf(cells, queue); continue; }
-                if (cells.Length > index && Regex.IsMatch(cells[0], @"^\d{2}\.\d{2}\.\d{4}$")) result[cells[0]] = cells[index];
-            }
-            if (index >= 0 && result.Count > 0) return result;
-        }
-        throw new InvalidOperationException("Таблицю черги не знайдено");
-    }
     private Dictionary<string, string>? traySchedule;
     private bool trayStale;
     private void UpdateTrayTip()
