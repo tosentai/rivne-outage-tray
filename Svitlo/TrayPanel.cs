@@ -19,12 +19,46 @@ public partial class MainWindow
     [DllImport("user32.dll")]
     private static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int width, int height, uint flags);
 
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string className, string? title);
+
+    private static Rectangle PanelWorkArea(Forms.Screen screen)
+    {
+        var bounds = screen.Bounds;
+        var work = screen.WorkingArea;
+        string className = screen.Primary ? "Shell_TrayWnd" : "Shell_SecondaryTrayWnd";
+        var bar = IntPtr.Zero;
+        while ((bar = FindWindowEx(IntPtr.Zero, bar, className, null)) != IntPtr.Zero)
+        {
+            if (Forms.Screen.FromHandle(bar).DeviceName != screen.DeviceName ||
+                !GetWindowRect(bar, out var rect)) continue;
+
+            // Explorer slides the taskbar off-screen but keeps its full thickness.
+            int width = rect.Right - rect.Left, height = rect.Bottom - rect.Top;
+            if (width <= 0 || height <= 0) continue;
+            int left = bounds.Left, top = bounds.Top, right = bounds.Right, bottom = bounds.Bottom;
+            if (width >= height)
+            {
+                if (rect.Top + height / 2 < top + bounds.Height / 2) top += height;
+                else bottom -= height;
+            }
+            else
+            {
+                if (rect.Left + width / 2 < left + bounds.Width / 2) left += width;
+                else right -= width;
+            }
+            var available = Rectangle.Intersect(work, Rectangle.FromLTRB(left, top, right, bottom));
+            if (available.Width > 0 && available.Height > 0) return available;
+        }
+        return work;
+    }
+
     private void PositionPanel()
     {
         var hwnd = new WindowInteropHelper(this).Handle;
         if (hwnd == IntPtr.Zero || !GetWindowRect(hwnd, out var rect)) return;
         var screen = trayAnchor is { } point ? Forms.Screen.FromPoint(point) : Forms.Screen.PrimaryScreen!;
-        var work = screen.WorkingArea;
+        var work = PanelWorkArea(screen);
         var bounds = screen.Bounds;
         var scale = System.Windows.Media.VisualTreeHelper.GetDpi(this);
         int gap = (int)Math.Ceiling(8 * scale.DpiScaleX);
