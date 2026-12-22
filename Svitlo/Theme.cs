@@ -1,6 +1,3 @@
-using System.Windows.Interop;
-using System.Runtime.InteropServices;
-using Point = System.Windows.Point;
 using System;
 using System.Collections.Generic;
 using System.Windows;
