@@ -183,8 +183,20 @@ public partial class MainWindow : Window
             chip.SetResourceReference(Border.BackgroundProperty, "Glass");
             chips.Children.Add(chip);
         }
+        foreach (int hour in new[] { 6, 12, 18 })
+        {
+            var tick = AddBar(track, track.Width * hour / 24 - 0.5, 1, "PrimaryText");
+            tick.Height = 4;
+            tick.Opacity = 0.6;
+            Canvas.SetBottom(tick, 0);
+        }
         if (day == now.Date)
-            AddBar(track, now.TimeOfDay.TotalDays * (track.Width - 2), 2, "PrimaryText");
+        {
+            const double markerWidth = 2;
+            double center = now.TimeOfDay.TotalDays * track.Width;
+            double left = Math.Clamp(center - markerWidth / 2, 0, track.Width - markerWidth);
+            AddBar(track, left, markerWidth, "PrimaryText").ToolTip = $"Зараз {now:HH:mm} · київський час";
+        }
     }
 
     private static Border AddBar(Canvas track, double left, double width, string brush)
