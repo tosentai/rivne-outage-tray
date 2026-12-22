@@ -11,4 +11,7 @@
     <ApplicationIcon>svitlo.ico</ApplicationIcon>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Resource Include="Effects/LiquidGlass.ps" />
+  </ItemGroup>
 </Project>

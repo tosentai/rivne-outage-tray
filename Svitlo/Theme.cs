@@ -18,7 +18,6 @@ public partial class MainWindow
     {
         foreach (var key in new[] { "Backdrop", "Glass", "GlassEdge", "PrimaryText", "AccentText", "MutedText", "DropdownText", "DropdownHover", "DropdownSelected", "DropdownBg", "DropdownBorder", "Hero" }) lightTheme[key] = Resources[key];
         try { darkTheme = System.IO.File.ReadAllText(ThemeFile).Trim() == "dark"; } catch { }
-        SourceInitialized += (_, _) => ApplyBackdrop();
         ApplyTheme();
     }
     private static Color ParseColor(string value) => (Color)ColorConverter.ConvertFromString(value);
@@ -42,19 +41,7 @@ public partial class MainWindow
         }
         else foreach (var pair in lightTheme) Resources[pair.Key] = pair.Value;
         ThemeButton.Header = darkTheme ? "Світла тема" : "Темна тема";
-
-    }
-    [DllImport("dwmapi.dll")]
-    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
-    private void ApplyBackdrop()
-    {
-        var hwnd = new WindowInteropHelper(this).Handle;
-        int acrylic = 3;
-        if (DwmSetWindowAttribute(hwnd, 38, ref acrylic, sizeof(int)) == 0)
-        {
-            HwndSource.FromHwnd(hwnd).CompositionTarget.BackgroundColor = Colors.Transparent;
-            Resources["Backdrop"] = Solid(darkTheme ? "#80232125" : "#84FFF9F3");
-        }
+        liquidGlass.Dark = darkTheme ? 1 : 0;
     }
     private void Theme_Click(object sender, RoutedEventArgs e)
     {

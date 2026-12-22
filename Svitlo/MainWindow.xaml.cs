@@ -28,6 +28,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        InitializeLiquidGlass();
         InitializeTheme();
         InitializeAutoStart();
         client.DefaultRequestHeaders.UserAgent.ParseAdd("Svitlo/1.0");
