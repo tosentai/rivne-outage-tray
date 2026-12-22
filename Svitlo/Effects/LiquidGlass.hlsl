@@ -18,7 +18,7 @@ float4 main(float2 uv : TEXCOORD0) : COLOR
     float2 sampleAt = saturate(uv - normal / scale * rim * rim * 0.048);
     float3 scene = tex2D(background, sampleAt).rgb;
     float3 tint = lerp(float3(0.98, 0.97, 0.95), float3(0.09, 0.10, 0.12), dark);
-    float3 body = lerp(scene, tint, 0.64 - 0.48 * rim);
+    float3 body = lerp(scene, tint, 0.70 - 0.50 * rim);
     float2 light = normalize((lightPosition - uv) * scale + 0.0001);
     float glint = saturate(dot(normal, light));
     float edge = saturate(1 + distance / 0.013);
