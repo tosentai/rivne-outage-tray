@@ -110,6 +110,12 @@
                 <TextBlock Text="Сьогодні" FontWeight="Bold" FontSize="14"/>
             </DockPanel>
             <StackPanel x:Name="TodayTimeline" Visibility="Collapsed" Margin="0,9,0,0">
+                <Canvas x:Name="NowCaptionTrack" Height="25" SizeChanged="NowCaptionTrack_SizeChanged">
+                    <Border x:Name="NowBadge" Background="{DynamicResource PrimaryText}" CornerRadius="5" Padding="6,1">
+                        <TextBlock x:Name="NowCaption" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource DropdownBg}"/>
+                    </Border>
+                    <Path x:Name="NowPointer" Data="M0,0 L6,0 L3,4 Z" Canvas.Bottom="0" Fill="{DynamicResource PrimaryText}"/>
+                </Canvas>
                 <Viewbox Stretch="Fill" Height="12"><Canvas x:Name="TodayTrack" Width="320" Height="12"/></Viewbox>
                 <Grid Margin="0,1,0,0">
                     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>

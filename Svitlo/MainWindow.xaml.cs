@@ -195,8 +195,25 @@ public partial class MainWindow : Window
             const double markerWidth = 2;
             double center = now.TimeOfDay.TotalDays * track.Width;
             double left = Math.Clamp(center - markerWidth / 2, 0, track.Width - markerWidth);
+            nowMarkerFraction = (left + markerWidth / 2) / track.Width;
+            NowCaption.Text = $"Зараз {now:HH:mm}";
+            PositionNowCaption();
             AddBar(track, left, markerWidth, "PrimaryText").ToolTip = $"Зараз {now:HH:mm} · київський час";
         }
+    }
+
+    private double nowMarkerFraction;
+
+    private void NowCaptionTrack_SizeChanged(object sender, SizeChangedEventArgs e) => PositionNowCaption();
+
+    private void PositionNowCaption()
+    {
+        double width = NowCaptionTrack.ActualWidth;
+        NowBadge.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
+        double badgeWidth = NowBadge.DesiredSize.Width;
+        double center = width * nowMarkerFraction;
+        Canvas.SetLeft(NowBadge, Math.Clamp(center - badgeWidth / 2, 0, Math.Max(0, width - badgeWidth)));
+        Canvas.SetLeft(NowPointer, center - 3);
     }
 
     private static Border AddBar(Canvas track, double left, double width, string brush)
