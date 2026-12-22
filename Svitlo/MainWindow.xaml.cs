@@ -37,7 +37,19 @@ public partial class MainWindow : Window
         menu.Items.Add("Оновити", null, async (_, _) => await RefreshAsync());
         menu.Items.Add("Вийти", null, (_, _) => { exiting = true; Close(); });
         tray.ContextMenuStrip = menu;
-        tray.DoubleClick += (_, _) => OpenWindow();
+        tray.MouseDown += (_, _) => trayAnchor = Forms.Cursor.Position;
+        tray.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) OpenWindow(); };
+        SourceInitialized += (_, _) => PositionPanel();
+        SizeChanged += (_, _) => { if (IsVisible) PositionPanel(); };
+        PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key == System.Windows.Input.Key.Escape && !QueueBox.IsDropDownOpen)
+            {
+                Hide();
+                e.Handled = true;
+            }
+        };
+        Deactivated += (_, _) => Hide();
         var tipTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) }; tipTimer.Tick += (_, _) => UpdateScheduleDisplay(); Closed += (_, _) => tipTimer.Stop(); tipTimer.Start();
         Closing += OnClosing;
         Loaded += async (_, _) => await RefreshAsync();
@@ -49,6 +61,7 @@ public partial class MainWindow : Window
     }
     private void OpenWindow()
     {
+        PositionPanel();
         Show();
         Activate();
     }
