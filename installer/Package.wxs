@@ -1,0 +1,28 @@
+﻿<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Світлочас" Manufacturer="tosentai" Version="$(Version)"
+           UpgradeCode="D989E05C-AC0D-4FAA-B8B3-13894CD17FA3" Scope="perUser" Codepage="65001">
+    <MajorUpgrade DowngradeErrorMessage="Вже встановлено новішу версію Світлочасу." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Icon Id="AppIcon" SourceFile="../Svitlo/svitlo.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsDir" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="Svitlochas">
+          <Component Id="Application" Guid="178B5045-A3BA-4C52-8E15-F4C50CF177B9">
+            <File Id="AppExe" Source="$(Payload)/start.exe" KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenuEntry" Guid="A1C76113-B941-4A59-8BDE-58F971FC5DCC">
+        <Shortcut Id="StartMenuShortcut" Name="Світлочас" Target="[#AppExe]" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon" />
+        <RegistryValue Root="HKCU" Key="Software\tosentai\Svitlochas" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+    <Feature Id="Main" Title="Світлочас">
+      <ComponentRef Id="Application" />
+      <ComponentRef Id="StartMenuEntry" />
+    </Feature>
+  </Package>
+</Wix>

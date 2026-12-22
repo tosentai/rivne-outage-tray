@@ -10,3 +10,4 @@
 
 /tests/**/bin/
 /tests/**/obj/
+/dist/
